@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Dona & Saph</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b0e18;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .ctrl-btn {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(18, 22, 36, 0.52);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: rgba(255, 245, 250, 0.94);
+      font-size: 13px;
+      letter-spacing: 0.35px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(244, 143, 177, 0.24);
+      border-color: rgba(255, 195, 215, 0.58);
+      transform: translateY(-1px);
+    }
+
+    .ctrl-btn.active {
+      background: rgba(244, 143, 177, 0.28);
+      border-color: rgba(255, 200, 220, 0.72);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* --- Floating Gift Box Button --- */
+    .gift-btn {
+      position: fixed;
+      bottom: 22px;
+      left: 22px;
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 205, 222, 0.45);
+      background: rgba(24, 20, 38, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), 0 0 18px rgba(244, 143, 177, 0.22);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      animation: giftFloat 2.8s ease-in-out infinite;
+    }
+
+    .gift-btn:hover {
+      transform: scale(1.08) translateY(-2px);
+      border-color: rgba(255, 215, 230, 0.85);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), 0 0 26px rgba(244, 143, 177, 0.42);
+    }
+
+    .gift-btn svg {
+      width: 30px;
+      height: 30px;
+      display: block;
+    }
+
+    @keyframes giftFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* --- Letter Modal Overlay --- */
+    .letter-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 18, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .letter-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-card {
+      width: min(440px, 100%);
+      background: linear-gradient(160deg, #fff9f5 0%, #f9ede6 100%);
+      color: #3d2830;
+      border-radius: 20px;
+      padding: 32px 28px 26px;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+      position: relative;
+      transform: translateY(24px) scale(0.94);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: center;
+    }
+
+    .letter-overlay.open .letter-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .letter-badge {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: #b85678;
+      background: rgba(227, 107, 146, 0.14);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .letter-card h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 26px;
+      color: #4a2333;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .letter-card p {
+      font-size: 14.5px;
+      line-height: 1.72;
+      color: #5a3c47;
+      margin-bottom: 14px;
+    }
+
+    .letter-sign {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 16px;
+      color: #9e3d5e;
+      margin-top: 8px;
+      margin-bottom: 20px;
+    }
+
+    .close-letter {
+      border: none;
+      background: #c95f82;
+      color: #fff;
+      padding: 9px 22px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .close-letter:hover {
+      background: #b34d6f;
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <!-- Gift Box Button -->
+  <button class="gift-btn" id="giftBtn" type="button" aria-label="Open gift letter" title="Open your letter">
+    <svg viewBox="0 0 24 24" fill="none" stroke="none">
+      <rect x="4" y="11" width="16" height="10" rx="2" fill="#e882a3"/>
+      <rect x="2.5" y="7" width="19" height="4.5" rx="1.5" fill="#f5a5be"/>
+      <rect x="10.7" y="7" width="2.6" height="14" fill="#fff0f5"/>
+      <path d="M12 7C10.5 4.2 7.2 3.8 7 5.8C6.8 7 9.6 7 12 7Z" fill="#ffd6e5"/>
+      <path d="M12 7C13.5 4.2 16.8 3.8 17 5.8C17.2 7 14.4 7 12 7Z" fill="#ffd6e5"/>
+    </svg>
+  </button>
+
+  <!-- Controls -->
+  <div class="controls">
+    <button class="ctrl-btn" id="musicBtn" type="button">Music: Off</button>
+    <button class="ctrl-btn" id="replayBtn" type="button">Replay</button>
+  </div>
+
+  <!-- Letter Modal for Dona & Saph -->
+  <div class="letter-overlay" id="letterOverlay" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
+    <div class="letter-card">
+      <div class="letter-badge">For My Besties</div>
+      <h2 id="letterTitle">Dear Dona &amp; Saph,</h2>
+      <p>
+        Just like these tulips, you two make every day brighter, lighter, and way more fun.
+        Thank you for all the laughs, the random chika, and for always being there through thick and thin.
+      </p>
+      <p>
+        So grateful to have friends like you in my life. Here’s to more memories, good days, and endless kwentuhan ahead!
+      </p>
+      <div class="letter-sign">— Always grateful for you both</div>
+      <button class="close-letter" id="closeLetterBtn" type="button">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // --- Gift Box & Letter Modal ---
+    const giftBtn = document.getElementById("giftBtn");
+    const letterOverlay = document.getElementById("letterOverlay");
+    const closeLetterBtn = document.getElementById("closeLetterBtn");
+
+    giftBtn.addEventListener("click", () => {
+      letterOverlay.classList.add("open");
+    });
+
+    closeLetterBtn.addEventListener("click", () => {
+      letterOverlay.classList.remove("open");
+    });
+
+    letterOverlay.addEventListener("click", (e) => {
+      if (e.target === letterOverlay) {
+        letterOverlay.classList.remove("open");
+      }
+    });
+
+    // --- Gentle Ambient Music (Web Audio API) ---
+    const musicBtn = document.getElementById("musicBtn");
+    let audioCtx = null;
+    let masterGain = null;
+    let musicTimer = null;
+    let isMusicOn = false;
+    let stepIndex = 0;
+
+    const CHORDS = [
+      [261.63, 329.63, 392.00, 493.88],
+      [220.00, 261.63, 329.63, 392.00],
+      [174.61, 220.00, 261.63, 349.23],
+      [196.00, 246.94, 293.66, 392.00],
+    ];
+
+    function playSoftNote(freq, duration, volume = 0.045, type = "sine") {
+      if (!audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+
+      const osc = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1400, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    }
+
+    function startMusic() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      masterGain.gain.exponentialRampToValueAtTime(0.65, audioCtx.currentTime + 0.8);
+
+      isMusicOn = true;
+      musicBtn.textContent = "Music: On";
+      musicBtn.classList.add("active");
+
+      const tick = () => {
+        const chordIdx = Math.floor(stepIndex / 4) % CHORDS.length;
+        const noteIdx = stepIndex % 4;
+        const chord = CHORDS[chordIdx];
+
+        if (noteIdx === 0) playSoftNote(chord[0] * 0.5, 4.4, 0.055, "sine");
+        playSoftNote(chord[noteIdx] * (noteIdx === 3 ? 2 : 1), 2.8, 0.035, "triangle");
+        stepIndex++;
+      };
+
+      tick();
+      musicTimer = setInterval(tick, 1150);
+    }
+
+    function stopMusic() {
+      isMusicOn = false;
+      musicBtn.textContent = "Music: Off";
+      musicBtn.classList.remove("active");
+      if (musicTimer) {
+        clearInterval(musicTimer);
+        musicTimer = null;
+      }
+      if (audioCtx && masterGain) {
+        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        masterGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.4);
+      }
+    }
+
+    musicBtn.addEventListener("click", () => {
+      if (isMusicOn) stopMusic();
+      else startMusic();
+    });
+
+    // --- Ultra-Realistic High-Res Tulip Bouquet ---
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+
+    const VW = 900;
+    const VH = 1100;
+
+    let dpr = 1;
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 3);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+
+    const TULIP_COLORS = [
+      { base: "#5e1c36", dark: "#9e2f56", mid: "#e36b92", light: "#ffd6e4", vein: "rgba(120,25,58,0.22)" },
+      { base: "#6b2b1e", dark: "#b54935", mid: "#ed8a68", light: "#ffe1ce", vein: "rgba(130,45,25,0.20)" },
+      { base: "#3e2661", dark: "#6c459e", mid: "#ab86db", light: "#ece2ff", vein: "rgba(70,40,115,0.22)" },
+      { base: "#5c172b", dark: "#9e2645", mid: "#db5879", light: "#ffc7d6", vein: "rgba(115,20,46,0.24)" },
+      { base: "#7d685c", dark: "#c4a393", mid: "#f2ded2", light: "#fffaf6", vein: "rgba(155,120,105,0.22)" },
+    ];
+
+    const TULIPS = [
+      { tx: 300, ty: 330, tilt: -0.34, scale: 0.96, col: 2, delay: 0.10 },
+      { tx: 390, ty: 266, tilt: -0.18, scale: 1.02, col: 0, delay: 0.00 },
+      { tx: 485, ty: 250, tilt: 0.04,  scale: 1.06, col: 4, delay: 0.15 },
+      { tx: 575, ty: 280, tilt: 0.22,  scale: 1.00, col: 1, delay: 0.08 },
+      { tx: 645, ty: 348, tilt: 0.36,  scale: 0.94, col: 3, delay: 0.20 },
+      { tx: 268, ty: 415, tilt: -0.44, scale: 0.96, col: 1, delay: 0.25 },
+      { tx: 355, ty: 374, tilt: -0.24, scale: 1.08, col: 4, delay: 0.12 },
+      { tx: 445, ty: 342, tilt: -0.04, scale: 1.12, col: 0, delay: 0.05 },
+      { tx: 535, ty: 364, tilt: 0.16,  scale: 1.08, col: 2, delay: 0.18 },
+      { tx: 618, ty: 414, tilt: 0.34,  scale: 0.98, col: 0, delay: 0.22 },
+      { tx: 325, ty: 465, tilt: -0.30, scale: 1.04, col: 3, delay: 0.30 },
+      { tx: 415, ty: 440, tilt: -0.10, scale: 1.12, col: 1, delay: 0.14 },
+      { tx: 505, ty: 445, tilt: 0.10,  scale: 1.10, col: 3, delay: 0.26 },
+      { tx: 585, ty: 480, tilt: 0.28,  scale: 1.00, col: 4, delay: 0.32 },
+      { tx: 455, ty: 500, tilt: 0.00,  scale: 1.02, col: 0, delay: 0.28 },
+    ];
+
+    let startTime = performance.now();
+    let raindrops = [];
+    let ripples = [];
+    let petals = [];
+    let bokeh = [];
+    let stars = [];
+
+    function resetSim() {
+      startTime = performance.now();
+
+      raindrops = Array.from({ length: 65 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        len: 18 + Math.random() * 26,
+        speed: 12 + Math.random() * 10,
+      }));
+
+      ripples = [];
+
+      petals = Array.from({ length: 22 }, (_, i) => ({
+        x: Math.random() * VW,
+        y: -40 - Math.random() * 350,
+        vx: -0.45 + Math.random() * 0.9,
+        vy: 1.0 + Math.random() * 1.1,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.04,
+        size: 7 + Math.random() * 7,
+        col: TULIP_COLORS[i % TULIP_COLORS.length],
+        delay: 1.2 + Math.random() * 4.5,
+      }));
+
+      bokeh = Array.from({ length: 24 }, (_, i) => ({
+        x: Math.random(),
+        y: Math.random() * 0.85,
+        r: 28 + Math.random() * 88,
+        speed: 0.008 + Math.random() * 0.015,
+        phase: Math.random() * Math.PI * 2,
+        hue: i % 3 === 0 ? "255, 198, 218" : i % 3 === 1 ? "255, 224, 182" : "196, 178, 255",
+        alpha: 0.04 + Math.random() * 0.08,
+      }));
+
+      stars = Array.from({ length: 55 }, () => ({
+        x: Math.random(),
+        y: Math.random() * 0.72,
+        r: 0.8 + Math.random() * 1.9,
+        twinkle: Math.random() * Math.PI * 2,
+        speed: 1.2 + Math.random() * 2.2,
+      }));
+    }
+
+    function lerpColor(hexA, hexB, t) {
+      const a = parseInt(hexA.slice(1), 16);
+      const b = parseInt(hexB.slice(1), 16);
+      const rA = (a >> 16) & 255, gA = (a >> 8) & 255, bA = a & 255;
+      const rB = (b >> 16) & 255, gB = (b >> 8) & 255, bB = b & 255;
+      return `rgb(${Math.round(rA + (rB - rA) * t)}, ${Math.round(gA + (gB - gA) * t)}, ${Math.round(bA + (bB - bA) * t)})`;
+    }
+
+    function drawFullBackground(sun, elapsed) {
+      const bg = ctx.createLinearGradient(0, 0, 0, height);
+      if (sun < 0.01) {
+        bg.addColorStop(0, "#0b1021");
+        bg.addColorStop(0.52, "#151a30");
+        bg.addColorStop(1, "#1e1626");
+      } else {
+        bg.addColorStop(0, lerpColor("#0b1021", "#1d1b38", sun));
+        bg.addColorStop(0.45, lerpColor("#151a30", "#3a2645", sun));
+        bg.addColorStop(0.78, lerpColor("#1a1629", "#693b52", sun));
+        bg.addColorStop(1, lerpColor("#12101a", "#261724", sun));
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, width, height);
+
+      for (const s of stars) {
+        const a = (0.25 + 0.75 * (0.5 + 0.5 * Math.sin(elapsed * s.speed + s.twinkle))) * (1 - sun * 0.45);
+        ctx.fillStyle = `rgba(255, 245, 250, ${a * 0.75})`;
+        ctx.beginPath();
+        ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const glow = ctx.createRadialGradient(
+        width * 0.68, height * 0.24, 10,
+        width * 0.68, height * 0.24, Math.max(width, height) * 0.72
+      );
+      glow.addColorStop(0, `rgba(255, 224, 178, ${0.14 + 0.24 * sun})`);
+      glow.addColorStop(0.4, `rgba(255, 175, 198, ${0.06 + 0.12 * sun})`);
+      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+
+      for (const b of bokeh) {
+        const bx = b.x * width + Math.sin(elapsed * b.speed * 18 + b.phase) * 26;
+        const by = b.y * height + Math.cos(elapsed * b.speed * 14 + b.phase) * 18;
+        const og = ctx.createRadialGradient(bx, by, 0, bx, by, b.r);
+        og.addColorStop(0, `rgba(${b.hue}, ${b.alpha * (0.65 + 0.6 * sun)})`);
+        og.addColorStop(0.6, `rgba(${b.hue}, ${b.alpha * 0.25})`);
+        og.addColorStop(1, `rgba(${b.hue}, 0)`);
+        ctx.fillStyle = og;
+        ctx.beginPath();
+        ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (sun > 0.12) {
+        const ra = (sun - 0.12) * 0.22;
+        const colors = [
+          "rgba(255,120,135,",
+          "rgba(255,190,120,",
+          "rgba(255,240,150,",
+          "rgba(135,225,175,",
+          "rgba(125,190,255,",
+          "rgba(188,148,255,",
+        ];
+        ctx.save();
+        ctx.filter = "blur(14px)";
+        const radiusBase = Math.min(width, height) * 0.42;
+        colors.forEach((c, i) => {
+          ctx.strokeStyle = `${c}${ra})`;
+          ctx.lineWidth = Math.max(12, Math.min(width, height) * 0.022);
+          ctx.beginPath();
+          ctx.arc(width * 0.5, height * 0.66, radiusBase + i * 16, Math.PI * 1.12, Math.PI * 1.88);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+    }
+
+    function drawStem(x0, y0, x1, y1, bend) {
+      const cx = (x0 + x1) / 2 + bend;
+      const cy = (y0 + y1) / 2;
+      const grad = ctx.createLinearGradient(x0, y0, x1, y1);
+      grad.addColorStop(0, "#1d3d24");
+      grad.addColorStop(0.7, "#3b7044");
+      grad.addColorStop(1, "#5c9661");
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 10.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(cx, cy, x1, y1);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(198, 242, 190, 0.28)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x0 - 2.2, y0);
+      ctx.quadraticCurveTo(cx - 2.2, cy, x1 - 2.2, y1);
+      ctx.stroke();
+    }
+
+    function drawLeaf(x, y, angle, len, width, flip = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(flip, 1);
+
+      const g = ctx.createLinearGradient(0, 0, width, -len);
+      g.addColorStop(0, "#1a3821");
+      g.addColorStop(0.5, "#3a7545");
+      g.addColorStop(0.85, "#609c64");
+      g.addColorStop(1, "#82bd82");
+
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-width, -len * 0.35, -width * 0.72, -len * 0.85, 0, -len);
+      ctx.bezierCurveTo(width * 0.5, -len * 0.65, width * 0.65, -len * 0.25, 0, 0);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(210, 248, 204, 0.18)";
+      ctx.lineWidth = 1.4;
+      for (let v = -2; v <= 2; v++) {
+        ctx.beginPath();
+        ctx.moveTo(v * 2, -6);
+        ctx.quadraticCurveTo(v * width * 0.14, -len * 0.5, 0, -len * 0.94);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawRealisticPetal(shapeFn, palette, highlightSide = 0) {
+      ctx.save();
+      shapeFn();
+
+      const grad = ctx.createLinearGradient(0, 14, highlightSide * 18, -78);
+      grad.addColorStop(0.0, palette.base);
+      grad.addColorStop(0.28, palette.dark);
+      grad.addColorStop(0.68, palette.mid);
+      grad.addColorStop(1.0, palette.light);
+
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.clip();
+
+      ctx.strokeStyle = palette.vein;
+      ctx.lineWidth = 1.1;
+      for (let i = -4; i <= 4; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * 1.6, 16);
+        ctx.bezierCurveTo(i * 7.5, -16, i * 8.5, -48, i * 3.8, -78);
+        ctx.stroke();
+      }
+
+      const sheen = ctx.createRadialGradient(highlightSide * 10, -34, 2, highlightSide * 8, -32, 34);
+      sheen.addColorStop(0, "rgba(255, 255, 255, 0.24)");
+      sheen.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = sheen;
+      ctx.fillRect(-45, -88, 90, 110);
+
+      ctx.restore();
+
+      ctx.save();
+      shapeFn();
+      ctx.strokeStyle = "rgba(255, 248, 252, 0.26)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawDewDrop(dx, dy, r) {
+      const g = ctx.createRadialGradient(dx - r * 0.3, dy - r * 0.3, r * 0.1, dx, dy, r);
+      g.addColorStop(0, "rgba(255,255,255,0.92)");
+      g.addColorStop(0.45, "rgba(220,240,255,0.45)");
+      g.addColorStop(1, "rgba(180,210,255,0.08)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(dx, dy, r * 0.85, r * 1.1, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawTulipHead(x, y, tilt, scale, palette, open, hasDew = false) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tilt);
+      ctx.scale(scale, scale);
+
+      const baseSh = ctx.createRadialGradient(0, 12, 2, 0, 14, 26);
+      baseSh.addColorStop(0, "rgba(18, 8, 12, 0.42)");
+      baseSh.addColorStop(1, "rgba(18, 8, 12, 0)");
+      ctx.fillStyle = baseSh;
+      ctx.fillRect(-28, -4, 56, 32);
+
+      ctx.fillStyle = "#3f7a48";
+      ctx.beginPath();
+      ctx.ellipse(0, 13, 8.5, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const flare = 0.22 + open * 0.32;
+
+      drawRealisticPetal(() => {
+        ctx.beginPath();
+        ctx.moveTo(0, 12);
+        ctx.bezierCurveTo(-26, -8, -28, -64, 0, -79);
+        ctx.bezierCurveTo(28, -64, 26, -8, 0, 12);
+      }, palette, 0);
+
+      ctx.save();
+      ctx.rotate(-flare * 0.65);
+      drawRealisticPetal(() => {
+        ctx.beginPath();
+        ctx.moveTo(-2, 13);
+        ctx.bezierCurveTo(-28, -6, -28, -58, -5, -73);
+        ctx.bezierCurveTo(16, -54, 14, -8, -2, 13);
+      }, palette, -0.5);
+      ctx.restore();
+
+      ctx.save();
+      ctx.rotate(flare * 0.65);
+      drawRealisticPetal(() => {
+        ctx.beginPath();
+        ctx.moveTo(2, 13);
+        ctx.bezierCurveTo(28, -6, 28, -58, 5, -73);
+        ctx.bezierCurveTo(-16, -54, -14, -8, 2, 13);
+      }, palette, 0.5);
+      ctx.restore();
+
+      ctx.save();
+      ctx.rotate(-flare);
+      drawRealisticPetal(() => {
+        ctx.beginPath();
+        ctx.moveTo(-4, 14);
+        ctx.bezierCurveTo(-39, -4, -36, -56, -7, -71);
+        ctx.bezierCurveTo(12, -48, 12, -6, -4, 14);
+      }, palette, -0.8);
+      ctx.restore();
+
+      ctx.save();
+      ctx.rotate(flare);
+      drawRealisticPetal(() => {
+        ctx.beginPath();
+        ctx.moveTo(4, 14);
+        ctx.bezierCurveTo(39, -4, 36, -56, 7, -71);
+        ctx.bezierCurveTo(-12, -48, -12, -6, 4, 14);
+      }, palette, 0.8);
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalAlpha = 0.94;
+      drawRealisticPetal(() => {
+        ctx.beginPath();
+        ctx.moveTo(0, 15);
+        ctx.bezierCurveTo(-24, -4, -22, -52, 0, -64);
+        ctx.bezierCurveTo(22, -52, 24, -4, 0, 15);
+      }, palette, 0.2);
+      ctx.restore();
+
+      if (hasDew) drawDewDrop(9, -30, 3.2);
+
+      ctx.restore();
+    }
+
+    function drawBackPaper() {
+      const g = ctx.createLinearGradient(250, 420, 660, 880);
+      g.addColorStop(0, "#dec6ad");
+      g.addColorStop(0.5, "#c4a78b");
+      g.addColorStop(1, "#94755a");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(215, 450);
+      ctx.lineTo(455, 375);
+      ctx.lineTo(705, 455);
+      ctx.lineTo(540, 885);
+      ctx.lineTo(390, 885);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(45, 28, 18, 0.34)";
+      ctx.beginPath();
+      ctx.moveTo(260, 495);
+      ctx.lineTo(455, 425);
+      ctx.lineTo(660, 495);
+      ctx.lineTo(525, 840);
+      ctx.lineTo(405, 840);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawFrontPaperAndRibbon() {
+      const lg = ctx.createLinearGradient(250, 520, 500, 960);
+      lg.addColorStop(0, "#ecd8c3");
+      lg.addColorStop(0.6, "#cca98c");
+      lg.addColorStop(1, "#9c7c60");
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.moveTo(265, 535);
+      ctx.lineTo(495, 650);
+      ctx.lineTo(540, 995);
+      ctx.lineTo(420, 1005);
+      ctx.closePath();
+      ctx.fill();
+
+      const rg = ctx.createLinearGradient(650, 540, 430, 960);
+      rg.addColorStop(0, "#dec4a6");
+      rg.addColorStop(0.55, "#bd9b7c");
+      rg.addColorStop(1, "#85664b");
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.moveTo(650, 545);
+      ctx.lineTo(425, 665);
+      ctx.lineTo(395, 995);
+      ctx.lineTo(525, 1005);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(65, 42, 26, 0.34)";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(425, 665);
+      ctx.lineTo(395, 995);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255, 240, 224, 0.22)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(265, 535);
+      ctx.lineTo(495, 650);
+      ctx.stroke();
+
+      const ribG = ctx.createLinearGradient(390, 745, 545, 785);
+      ribG.addColorStop(0, "#85435e");
+      ribG.addColorStop(0.45, "#d682a4");
+      ribG.addColorStop(1, "#7a3b55");
+      ctx.fillStyle = ribG;
+      ctx.beginPath();
+      ctx.roundRect(410, 748, 118, 28, 10);
+      ctx.fill();
+
+      ctx.fillStyle = "#be6a8c";
+      ctx.beginPath();
+      ctx.ellipse(428, 756, 42, 18, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(508, 756, 42, 18, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255, 228, 240, 0.52)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(428, 752, 30, 8, -0.35, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(508, 752, 30, 8, 0.35, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+
+      ctx.fillStyle = "#a85476";
+      ctx.beginPath();
+      ctx.moveTo(458, 770);
+      ctx.quadraticCurveTo(432, 835, 412, 895);
+      ctx.lineTo(438, 882);
+      ctx.quadraticCurveTo(455, 830, 472, 772);
+      ctx.fill();
+
+      ctx.fillStyle = "#914765";
+      ctx.beginPath();
+      ctx.moveTo(476, 770);
+      ctx.quadraticCurveTo(506, 838, 526, 902);
+      ctx.lineTo(500, 888);
+      ctx.quadraticCurveTo(482, 832, 464, 772);
+      ctx.fill();
+
+      ctx.fillStyle = "#df90b0";
+      ctx.beginPath();
+      ctx.roundRect(454, 744, 28, 32, 8);
+      ctx.fill();
+    }
+
+    function render(now) {
+      const elapsed = (now - startTime) / 1000;
+      const cycle = Math.min(15, elapsed);
+      const bloom = Math.min(1, Math.max(0, (cycle - 0.6) / 5.0));
+      const rainAlpha = Math.max(0, 1 - cycle / 7.2);
+      const sun = Math.max(0, Math.min(1, (cycle - 4.8) / 4.2));
+      const sway = Math.sin(elapsed * 1.35) * 5;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawFullBackground(sun, elapsed);
+
+      const scale = Math.min((width * 0.92) / VW, (height * 0.94) / VH);
+      const offsetX = (width - VW * scale) / 2;
+      const offsetY = (height - VH * scale) / 2 + 12;
+
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
+
+      const sh = ctx.createRadialGradient(465, 1020, 10, 465, 1020, 220);
+      sh.addColorStop(0, "rgba(0,0,0,0.52)");
+      sh.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = sh;
+      ctx.fillRect(210, 960, 520, 110);
+
+      drawBackPaper();
+
+      const baseX = 468;
+      const baseY = 740;
+      TULIPS.forEach((t, i) => {
+        const p = Math.min(1, Math.max(0, (bloom - t.delay) * 1.25));
+        const tx = baseX + (t.tx + sway * 0.6 - baseX) * (0.4 + 0.6 * p);
+        const ty = baseY + (t.ty - baseY) * (0.35 + 0.65 * p);
+        drawStem(baseX + (i - 7) * 4, baseY, tx, ty, i % 2 === 0 ? -18 : 18);
+      });
+
+      const leafGrow = Math.min(1, Math.max(0, bloom * 1.15));
+      drawLeaf(365, 585, -0.58, 225 * leafGrow, 56 * leafGrow, 1);
+      drawLeaf(565, 595, 0.56, 230 * leafGrow, 56 * leafGrow, -1);
+      drawLeaf(315, 625, -0.82, 190 * leafGrow, 48 * leafGrow, 1);
+      drawLeaf(615, 635, 0.78, 195 * leafGrow, 48 * leafGrow, -1);
+
+      TULIPS.forEach((t, i) => {
+        const p = Math.min(1, Math.max(0, (bloom - t.delay) * 1.25));
+        const tx = baseX + (t.tx + sway * (0.6 + (i % 3) * 0.15) - baseX) * (0.4 + 0.6 * p);
+        const ty = baseY + (t.ty - baseY) * (0.35 + 0.65 * p);
+        drawTulipHead(
+          tx,
+          ty,
+          t.tilt + Math.sin(elapsed + i) * 0.02,
+          t.scale * (0.4 + 0.6 * p),
+          TULIP_COLORS[t.col],
+          p,
+          i % 3 === 0
+        );
+      });
+
+      drawFrontPaperAndRibbon();
+
+      for (const p of petals) {
+        if (cycle > p.delay) {
+          p.x += p.vx + Math.sin(elapsed * 1.6 + p.delay) * 0.7;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          if (p.y > VH + 20) {
+            p.y = -30;
+            p.x = 120 + Math.random() * 680;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.col.mid;
+          ctx.globalAlpha = 0.82;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size, p.size * 0.54, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      ctx.restore();
+
+      if (rainAlpha > 0.02) {
+        ctx.strokeStyle = `rgba(185, 220, 255, ${0.32 * rainAlpha})`;
+        ctx.lineWidth = 1.4;
+        for (const d of raindrops) {
+          d.y += d.speed;
+          if (d.y > height - 24) {
+            ripples.push({ x: d.x, y: height - 24, r: 2, a: 0.6 });
+            d.y = -d.len;
+            d.x = Math.random() * width;
+          }
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x - 1.2, d.y + d.len);
+          ctx.stroke();
+        }
+      }
+
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const r = ripples[i];
+        ctx.strokeStyle = `rgba(195, 225, 255, ${r.a * 0.4})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(r.x, r.y, r.r * 2.2, r.r * 0.55, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        r.r += 1.2;
+        r.a -= 0.03;
+        if (r.a <= 0) ripples.splice(i, 1);
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    document.getElementById("replayBtn").addEventListener("click", resetSim);
+
+    resetSim();
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
